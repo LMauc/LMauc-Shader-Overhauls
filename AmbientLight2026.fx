@@ -100,12 +100,13 @@ DEFINE_SAMPLER(detectLowColor, detectLowTex);
 // ============================================================
 // DETECT LOW
 // ============================================================
-float4 PS_CopyDetectLow(float2 uv : TEXCOORD) : SV_Target
+
+float4 PS_CopyDetectLow(float4 vpos : SV_Position, float2 uv : TEXCOORD) : SV_Target
 {
     return tex2D(detectLowColor, uv);
 }
 
-void PS_AL_DetectLow(float2 uv : TEXCOORD, out float4 x : SV_Target)
+void PS_AL_DetectLow(float4 vpos : SV_Position, float2 uv : TEXCOORD, out float4 x : SV_Target)
 {
     float4 base = tex2D(ReShade::BackBuffer, uv);
     float4 prevBase = tex2D(detectLowPrevColor, uv);
@@ -118,7 +119,7 @@ void PS_AL_DetectLow(float2 uv : TEXCOORD, out float4 x : SV_Target)
 // ============================================================
 // DETECT HIGH
 // ============================================================
-void PS_AL_DetectHigh(float2 uv : TEXCOORD, out float4 x : SV_Target)
+void PS_AL_DetectHigh(float4 vpos : SV_Position, float2 uv : TEXCOORD, out float4 x : SV_Target)
 {
     float4 base = tex2D(ReShade::BackBuffer, uv);
     x.rgb = base.rgb;
@@ -139,23 +140,23 @@ float3 AL_Blur(sampler2D tex, float2 uv, float2 dir)
     return color;
 }
 
-void PS_AL_HGB(float2 uv : TEXCOORD, out float4 hgb : SV_Target)
+void PS_AL_HGB(float4 vpos : SV_Position, float2 uv : TEXCOORD, out float4 x : SV_Target)
 {
     float2 dir = float2(GEMFX_PIXEL_SIZE.x, 0.0);
-    hgb = float4(AL_Blur(alInColor, uv, dir), 1.0);
+    x = float4(AL_Blur(alInColor, uv, dir), 1.0);
 }
 
-void PS_AL_VGB(float2 uv : TEXCOORD, out float4 vgb : SV_Target)
+void PS_AL_VGB(float4 vpos : SV_Position, float2 uv : TEXCOORD, out float4 x : SV_Target)
 {
     float2 dir = float2(0.0, GEMFX_PIXEL_SIZE.y);
-    vgb = float4(AL_Blur(alOutColor, uv, dir), 1.0);
+    x = float4(AL_Blur(alOutColor, uv, dir), 1.0);
 }
 
 // ============================================================
 // EFFECTS
 // ============================================================
 
-float4 PS_AL_Magic(float2 uv : TEXCOORD) : SV_Target
+float4 PS_AL_Magic(float4 vpos : SV_Position, float2 uv : TEXCOORD) : SV_Target
 {
     float4 base = tex2D(ReShade::BackBuffer, uv);
     float baseEnergy = (base.r + base.g + base.b) * 0.333333f;
