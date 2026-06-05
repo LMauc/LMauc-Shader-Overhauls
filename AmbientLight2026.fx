@@ -159,17 +159,19 @@ void PS_AL_VGB(float4 vpos : SV_Position, float2 uv : TEXCOORD, out float4 x : S
 float4 PS_AL_Magic(float4 vpos : SV_Position, float2 uv : TEXCOORD) : SV_Target
 {
     float4 base = tex2D(ReShade::BackBuffer, uv);
+    float baseEnergy = (base.r + base.g + base.b) * 0.333333f;
     float4 bloom = tex2D(alInColor, uv);
+    float bloomEnergy = (bloom.r + bloom.g + bloom.b) * 0.333333f;
 
     // ============================================================
     // CORE KILL
     // ============================================================
-    float bloomCoreFactor = 1.0f - base.rgb * alBloomBlurCoreKill;
+    float bloomCoreFactor = 1.0f - baseEnergy * alBloomBlurCoreKill;
 
     // ============================================================
     // CHROMATIC BLOOM
     // ============================================================
-    float3 haloRGB = bloom.rgb * alBloom * bloom.rgb;
+    float3 haloRGB = bloom.rgb * alBloom * bloomEnergy;
     float3 blurRGB = bloom.rgb * alBloomBlur * bloomCoreFactor;
     float3 bloomRGB = haloRGB + blurRGB;
 
@@ -180,8 +182,9 @@ float4 PS_AL_Magic(float4 vpos : SV_Position, float2 uv : TEXCOORD) : SV_Target
     if (AL_Adaptation)
     {
         float4 adaptation = tex2D(detectLowColor, uv);
-        adapt = adaptation.rgb * alAdapt;
-        float blackAdjust = pow(abs(1.0f - base.rgb), alAdaptBaseBlackLvL);
+        float adaptationEnergy = (adaptation.r + adaptation.g + adaptation.b) * 0.333333f;
+        adapt = adaptationEnergy * alAdapt;
+        float blackAdjust = pow(abs(1.0f - baseEnergy), alAdaptBaseBlackLvL);
         float baseAtten = 1.0f / (1.0f + adapt * alAdaptBaseMult * blackAdjust);
         base.rgb *= baseAtten;
     }
